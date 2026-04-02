@@ -1,0 +1,301 @@
+{
+  "name": "Customer Service Notification Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "customer-service-event",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ],
+      "id": "webhook-trigger"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "eventType",
+              "value": "={{$node[\"Webhook\"].json[\"body\"][\"eventType\"]}}"
+            },
+            {
+              "name": "message",
+              "value": "={{$node[\"Webhook\"].json[\"body\"][\"message\"]}}"
+            },
+            {
+              "name": "ticketId",
+              "value": "={{$node[\"Webhook\"].json[\"body\"][\"ticketId\"]}}"
+            },
+            {
+              "name": "notifyTeams",
+              "value": "={{$node[\"Webhook\"].json[\"body\"][\"preferences\"][\"notifyTeams\"] ? $node[\"Webhook\"].json[\"body\"][\"preferences\"][\"notifyTeams\"] : false}}"
+            },
+            {
+              "name": "notifyOutlook",
+              "value": "={{$node[\"Webhook\"].json[\"body\"][\"preferences\"][\"notifyOutlook\"] ? $node[\"Webhook\"].json[\"body\"][\"preferences\"][\"notifyOutlook\"] : false}}"
+            },
+            {
+              "name": "notifyGmail",
+              "value": "={{$node[\"Webhook\"].json[\"body\"][\"preferences\"][\"notifyGmail\"] ? $node[\"Webhook\"].json[\"body\"][\"preferences\"][\"notifyGmail\"] : false}}"
+            },
+            {
+              "name": "recipientEmail",
+              "value": "={{$node[\"Webhook\"].json[\"body\"][\"recipientEmail\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Normalize Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        450,
+        300
+      ],
+      "id": "normalize-data"
+    },
+    {
+      "parameters": {
+        "dataType": "boolean",
+        "value1": "={{$node[\"Normalize Data\"].json[\"notifyTeams\"]}}",
+        "rules": {
+          "values": [
+            {
+              "value2": true
+            }
+          ]
+        }
+      },
+      "name": "Check Teams Pref",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        650,
+        100
+      ],
+      "id": "check-teams"
+    },
+    {
+      "parameters": {
+        "dataType": "boolean",
+        "value1": "={{$node[\"Normalize Data\"].json[\"notifyOutlook\"]}}",
+        "rules": {
+          "values": [
+            {
+              "value2": true
+            }
+          ]
+        }
+      },
+      "name": "Check Outlook Pref",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        650,
+        300
+      ],
+      "id": "check-outlook"
+    },
+    {
+      "parameters": {
+        "dataType": "boolean",
+        "value1": "={{$node[\"Normalize Data\"].json[\"notifyGmail\"]}}",
+        "rules": {
+          "values": [
+            {
+              "value2": true
+            }
+          ]
+        }
+      },
+      "name": "Check Gmail Pref",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        650,
+        500
+      ],
+      "id": "check-gmail"
+    },
+    {
+      "parameters": {
+        "webhookUri": "YOUR_TEAMS_WEBHOOK_URL",
+        "text": "=Event: {{$node[\"Normalize Data\"].json[\"eventType\"]}}\nTicket ID: {{$node[\"Normalize Data\"].json[\"ticketId\"]}}\nMessage: {{$node[\"Normalize Data\"].json[\"message\"]}}"
+      },
+      "name": "Microsoft Teams",
+      "type": "n8n-nodes-base.microsoftTeams",
+      "typeVersion": 1,
+      "position": [
+        900,
+        80
+      ],
+      "id": "ms-teams",
+      "credentials": {
+        "microsoftTeamsApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Microsoft Teams account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "subject": "=Notification: {{$node[\"Normalize Data\"].json[\"eventType\"]}} - Packet {{$node[\"Normalize Data\"].json[\"ticketId\"]}}",
+        "body": "=Hello,\n\nA new event has occurred:\n\nType: {{$node[\"Normalize Data\"].json[\"eventType\"]}}\nMessage: {{$node[\"Normalize Data\"].json[\"message\"]}}\n\nBest regards,\nCustomer Service Bot",
+        "toEmail": "={{$node[\"Normalize Data\"].json[\"recipientEmail\"]}}"
+      },
+      "name": "Outlook",
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 1,
+      "position": [
+        900,
+        280
+      ],
+      "id": "outlook",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Microsoft Outlook account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "subject": "=Notification: {{$node[\"Normalize Data\"].json[\"eventType\"]}} - Packet {{$node[\"Normalize Data\"].json[\"ticketId\"]}}",
+        "message": "=Hello,\n\nA new event has occurred:\n\nType: {{$node[\"Normalize Data\"].json[\"eventType\"]}}\nMessage: {{$node[\"Normalize Data\"].json[\"message\"]}}\n\nBest regards,\nCustomer Service Bot",
+        "toEmail": "={{$node[\"Normalize Data\"].json[\"recipientEmail\"]}}"
+      },
+      "name": "Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 1,
+      "position": [
+        900,
+        480
+      ],
+      "id": "gmail",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        250,
+        700
+      ],
+      "id": "error-trigger"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": "spreadsheet_id",
+        "sheetName": "Errors",
+        "columns": {
+          "message": "={{$node[\"Error Trigger\"].json[\"execution\"][\"error\"][\"message\"]}}",
+          "timestamp": "={{$node[\"Error Trigger\"].json[\"execution\"][\"startedAt\"]}}"
+        }
+      },
+      "name": "Log Error",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        500,
+        700
+      ],
+      "notes": "Placeholder for logging to a sheet or database",
+      "id": "log-error"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Data": {
+      "main": [
+        [
+          {
+            "node": "Check Teams Pref",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Outlook Pref",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Gmail Pref",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Teams Pref": {
+      "main": [
+        [
+          {
+            "node": "Microsoft Teams",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Outlook Pref": {
+      "main": [
+        [
+          {
+            "node": "Outlook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Gmail Pref": {
+      "main": [
+        [
+          {
+            "node": "Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,3 @@
+1. Security: Do not hardcode API keys or credentials. Use relative imports.
+2. Structure: Ensure the main entry level code is clean and understandable.
+3. Output: File operations should be confined to the local workspace folder.

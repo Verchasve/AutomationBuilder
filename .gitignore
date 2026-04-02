@@ -1,0 +1,5 @@
+.DS_Store
+Modelfile
+agent-debug-system/.env
+agent-debug-system/backend/venv/**
+agent-debug-system/venv/**

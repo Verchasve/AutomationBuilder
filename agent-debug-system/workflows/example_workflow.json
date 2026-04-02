@@ -1,0 +1,15 @@
+{
+  "name": "Example Workflow",
+  "steps": [
+    {
+      "id": "1",
+      "type": "shell",
+      "command": "echo 'Check Python'"
+    },
+    {
+      "id": "2",
+      "type": "shell",
+      "command": "sleep 2"
+    }
+  ]
+}

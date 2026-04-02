@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Weather Widget</title>
+</head>
+<body>
+  <h1 id="weather-title">Weather Widget</h1>
+  <div id="weather-content">
+    <p>Loading weather data...</p>
+  </div>
+  <script>
+    // Placeholder for fetching weather data and updating the page
+    // In a real application, you would use an API to fetch the weather data.
+    function updateWeather() {
+      document.getElementById('weather-title').textContent = 'Current Weather';
+      document.getElementById('weather-content').textContent = 'Temperature: 25°C, Condition: Sunny';
+    }
+    updateWeather();
+  </script>
+</body>
+</html>

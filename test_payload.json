@@ -1,0 +1,11 @@
+{
+    "eventType": "ticket_created",
+    "ticketId": "T-998877",
+    "message": "Customer reported an issue with login.",
+    "recipientEmail": "admin@example.com",
+    "preferences": {
+        "notifyTeams": true,
+        "notifyOutlook": false,
+        "notifyGmail": true
+    }
+}
